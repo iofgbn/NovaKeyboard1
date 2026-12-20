@@ -132,7 +132,7 @@ class NovaInputMethodService : InputMethodService() {
             "MENU" -> openPanel("menu")
             "THEME" -> {
                 panel = "keys"; keyboard?.setPanel(panel)
-                val current = prefs.getBoolean("brightNeon", false)
+                val current = prefs.getBoolean("brightNeon", true)
                 prefs.edit().putBoolean("brightNeon", !current).apply()
                 keyboard?.invalidate()
             }
