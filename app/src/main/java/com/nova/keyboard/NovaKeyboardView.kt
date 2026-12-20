@@ -13,6 +13,7 @@ class NovaKeyboardView(context:Context):View(context) {
     private val rune=Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.argb(35,190,155,255); textSize=26f; typeface=Typeface.create("serif",Typeface.BOLD) }
     private var lang="ru"; private var caps=false; private var panel="keys"; private var suggestions=listOf<String>(); private var clipboard=""
     private var keyRects= mutableListOf<Pair<RectF,String>>()
+    private var downAt=0L
     private val radius=dp(9f)
     private val rowsRu=listOf(listOf("й","ц","у","к","е","н","г","ш","щ","з","х"),listOf("ф","ы","в","а","п","р","о","л","д","ж","э"),listOf("SHIFT","я","ч","с","м","и","т","ь","б","ю","DELETE"),listOf("123","EMOJI","LANG","CLIP","SPACE","VOICE","ENTER"))
     private val rowsEn=listOf(listOf("q","w","e","r","t","y","u","i","o","p"),listOf("a","s","d","f","g","h","j","k","l"),listOf("SHIFT","z","x","c","v","b","n","m","DELETE"),listOf("123","EMOJI","LANG","CLIP","SPACE","VOICE","ENTER"))
@@ -82,10 +83,12 @@ class NovaKeyboardView(context:Context):View(context) {
     }
     private fun drawPanelHeader(c:Canvas,w:Float,label:String) { text.color=Color.rgb(226,216,255); text.textSize=dp(17f); c.drawText(label,w/2,dp(29f),text) }
     override fun onTouchEvent(e:MotionEvent):Boolean {
+        if(e.action==MotionEvent.ACTION_DOWN) { downAt=e.eventTime; return true }
         if(e.action==MotionEvent.ACTION_UP) {
             val hit=keyRects.lastOrNull { it.first.contains(e.x,e.y) }?.second ?: return true
-            when(hit) { "SYMBOLS"->symbols=true; "LETTERS"->symbols=false; else->{} }
-            listener?.invoke(when(hit) { "SYMBOLS"->"REDRAW"; "LETTERS"->"REDRAW"; else->hit })
+            val action=if(hit=="SPACE" && e.eventTime-downAt>=500L) "LANG" else hit
+            when(action) { "SYMBOLS"->symbols=true; "LETTERS"->symbols=false; else->{} }
+            listener?.invoke(when(action) { "SYMBOLS"->"REDRAW"; "LETTERS"->"REDRAW"; else->action })
             invalidate(); return true
         }
         return true
