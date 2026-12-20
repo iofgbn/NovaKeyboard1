@@ -35,7 +35,7 @@ class NovaInputMethodService : InputMethodService() {
         when(key) {
             "SHIFT" -> { caps=!caps; keyboard?.setCaps(caps) }
             "LANG" -> { language=if(language=="ru") "en" else "ru"; currentLanguage=language; keyboard?.setLanguage(language); refreshSuggestions() }
-            "SPACE" -> { finishComposing(ic); ic.commitText(" ",1); caps=false; keyboard?.setCaps(false); refreshSuggestions() }
+            "SPACE" -> { if(composing.isNotEmpty()) { val raw=composing.toString(); val fixed=autocorrect(raw); ic.commitText(fixed+" ",1); composing.clear() } else ic.commitText(" ",1); caps=false; keyboard?.setCaps(false); refreshSuggestions() }
             "DELETE" -> {
                 if(composing.isNotEmpty()) { composing.deleteAt(composing.length-1); ic.setComposingText(composing,1) }
                 else ic.deleteSurroundingText(1,0)
@@ -62,6 +62,10 @@ class NovaInputMethodService : InputMethodService() {
                 }
             }
         }
+    }
+    private fun autocorrect(word:String):String {
+        val map=if(language=="ru") mapOf("превет" to "привет","спосибо" to "спасибо","пажалуйста" to "пожалуйста","севодня" to "сегодня","щас" to "сейчас") else mapOf("teh" to "the","thier" to "their","adn" to "and","recieve" to "receive","wierd" to "weird")
+        return map[word.lowercase()] ?: word
     }
     private fun finishComposing(ic:InputConnection) { if(composing.isNotEmpty()) { ic.commitText(composing.toString(),1); composing.clear() } }
     private fun chooseSuggestion(index:Int) {
