@@ -25,6 +25,8 @@ class NovaInputMethodService : InputMethodService() {
     private val composing = StringBuilder()
     private var lastSpaceTime = 0L
 
+    override fun onEvaluateFullscreenMode(): Boolean = false
+
     override fun onCreateInputView(): View {
         language = getSharedPreferences("nova", Context.MODE_PRIVATE).getString("language", "ru") ?: "ru"
         currentLanguage = language
