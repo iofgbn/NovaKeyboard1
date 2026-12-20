@@ -70,7 +70,7 @@ class NovaKeyboardView(context: Context) : View(context) {
             p.alpha=230;c.drawBitmap(b,src,RectF(0f,0f,w,h),p);p.alpha=255
         }
         p.shader=LinearGradient(0f,0f,0f,h,0x44100A2F,0x9920205C.toInt(),Shader.TileMode.CLAMP);c.drawRect(0f,0f,w,h,p);p.shader=null
-        p.color=0x229D7DFF;p.style=Paint.Style.STROKE;p.strokeWidth=d(1f)
+        p.color=if(context.getSharedPreferences("nova",Context.MODE_PRIVATE).getBoolean("brightNeon",true))0x559D7DFF else 0x229D7DFF;p.style=Paint.Style.STROKE;p.strokeWidth=d(1f)
         for(i in 0..2)c.drawCircle(w*.52f,h*.43f,d(74f+i*16f),p)
         p.style=Paint.Style.FILL
     }
@@ -113,9 +113,10 @@ class NovaKeyboardView(context: Context) : View(context) {
         rune.textSize=d(7f);rune.color=0x669FBAFF;c.drawText("✧",r.right-d(7f),r.top+d(10f),rune)
     }
     private fun glass(c:Canvas,r:RectF,emphasis:Boolean){
-        p.setShadowLayer(d(if(emphasis)5f else 3f),0f,d(1f),0xBB6F48FF.toInt())
+        val glow=context.getSharedPreferences("nova",Context.MODE_PRIVATE).getBoolean("brightNeon",true)
+        p.setShadowLayer(d(if(glow)if(emphasis)7f else 4f else 1f),0f,d(1f),if(glow)0xBB6F48FF.toInt() else 0x556F48FF)
         p.shader=LinearGradient(r.left,r.top,r.right,r.bottom,if(emphasis)intArrayOf(0xDD24165A.toInt(),0xE70D1748.toInt(),0xDD26145A.toInt()) else intArrayOf(0xCC111A4B.toInt(),0xD91B164D.toInt(),0xCC0C1C4B.toInt()),null,Shader.TileMode.CLAMP)
-        c.drawRoundRect(r,d(10f),d(10f),p);p.clearShadowLayer();p.shader=null;p.style=Paint.Style.STROKE;p.strokeWidth=d(1.15f)
+        c.drawRoundRect(r,d(10f),d(10f),p);p.clearShadowLayer();p.shader=null;p.style=Paint.Style.STROKE;p.strokeWidth=d(if(glow)1.3f else .7f)
         p.shader=LinearGradient(r.left,r.top,r.right,r.bottom,0xFF72D7FF.toInt(),0xFFB36BFF.toInt(),Shader.TileMode.CLAMP)
         c.drawRoundRect(RectF(r.left+d(.5f),r.top+d(.5f),r.right-d(.5f),r.bottom-d(.5f)),d(10f),d(10f),p)
         p.shader=null;p.style=Paint.Style.FILL;p.color=0x337BD7FF;c.drawRoundRect(r.left+d(2f),r.top+d(2f),r.right-d(2f),r.top+d(3f),d(2f),d(2f),p)
