@@ -2,8 +2,8 @@ package com.nova.keyboard
 
 import android.inputmethodservice.InputMethodService
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.InputConnection
-import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.VibrationEffect
@@ -15,12 +15,10 @@ import android.view.KeyEvent
 class NovaInputMethodService : InputMethodService() {
     private var keyboard: NovaKeyboardView? = null
     private var caps=false
-    private var symbols=false
     private var panel="keys"
     private val composing=StringBuilder()
-    private var lastClipboard=""
     override fun onCreateInputView(): View {
-        keyboard=NovaKeyboardView(this).also { it.listener=::onKey; it.setLanguage(language); it.setPanel(panel) }
+        keyboard=NovaKeyboardView(this).also { it.listener=::onKey; it.setLanguage(language); it.setPanel(panel); it.layoutParams=ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT) }
         return keyboard!!
     }
     private fun onKey(key:String) {
@@ -85,8 +83,8 @@ class NovaInputMethodService : InputMethodService() {
     private fun refreshSuggestions() { keyboard?.setSuggestions(suggestions()) }
     private fun loadClipboard() {
         val cm=getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
-        lastClipboard=cm.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()?.take(1000).orEmpty()
-        keyboard?.setClipboardPreview(lastClipboard)
+        val preview=cm.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()?.take(1000).orEmpty()
+        keyboard?.setClipboardPreview(preview)
     }
     override fun onStartInputView(info:android.view.inputmethod.EditorInfo?,restarting:Boolean) { super.onStartInputView(info,restarting); composing.clear(); panel="keys"; keyboard?.setPanel(panel); refreshSuggestions() }
     companion object {
@@ -96,8 +94,5 @@ class NovaInputMethodService : InputMethodService() {
         private val EN=listOf("hello","help","have","how","here","there","thanks","please","good","great","keyboard","world","would","what","when","where","work","working","wonderful","welcome")
         @Volatile private var pendingVoiceConnection:InputConnection?=null
         fun insertVoiceText(text:String) { pendingVoiceConnection?.commitText(text,1); pendingVoiceConnection=null }
-        @Volatile private var active:NovaInputMethodService?=null
     }
-    override fun onCreate() { super.onCreate(); active=this }
-    override fun onDestroy() { if(active===this) active=null; super.onDestroy() }
 }
