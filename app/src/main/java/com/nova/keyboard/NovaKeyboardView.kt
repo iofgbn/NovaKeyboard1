@@ -68,7 +68,7 @@ class NovaKeyboardView(context: Context) : View(context) {
         p.color=Color.argb(if(dark)105 else 55,222,215,248)
         val hx=w*.17f;val hy=h*.36f
         c.drawOval(hx-d(12f),hy-d(18f),hx+d(12f),hy+d(17f),p)
-        val hair=Path().apply{moveTo(hx-d(12f),hy-d(12f));quadTo(hx-d(28f),hy+d(15f),hx-d(18f),hy+d(57f));quadTo(hx-d(4f),hy+d(33f),hx+d(2f),hy+d(12f));quadTo(hx+d(14f),hy+d(46f),hx+d(21f),hy+d(52f));quadTo(hx+d(27f),hy, hx+d(11f),hy-d(18f);close()}
+        val hair=Path().apply{moveTo(hx-d(12f),hy-d(12f));quadTo(hx-d(28f),hy+d(15f),hx-d(18f),hy+d(57f));quadTo(hx-d(4f),hy+d(33f),hx+d(2f),hy+d(12f));quadTo(hx+d(14f),hy+d(46f),hx+d(21f),hy+d(52f));quadTo(hx+d(27f),hy, hx+d(11f),hy-d(18f));close()}
         c.drawPath(hair,p);c.drawRoundRect(hx-d(25f),hy+d(18f),hx+d(25f),h+d(12f),d(18f),d(18f),p)
         p.color=Color.argb(if(dark)85 else 50,170,123,245);p.strokeWidth=d(4f);p.style=Paint.Style.STROKE
         c.drawLine(hx+d(16f),hy+d(32f),ox-d(25f),oy+d(15f),p);p.style=Paint.Style.FILL
