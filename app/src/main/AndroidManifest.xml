@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <application android:theme="@android:style/Theme.Material.NoActionBar" android:label="Nova Keyboard" android:allowBackup="false">
+        <activity android:name=".SettingsActivity" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity>
+        <activity android:name=".VoiceInputActivity" android:exported="false" android:theme="@android:style/Theme.Material.Dialog.Alert"/>
+        <service android:name=".NovaInputMethodService" android:label="Nova Keyboard — Междумирец" android:permission="android.permission.BIND_INPUT_METHOD" android:exported="true">
+            <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/method"/>
+        </service>
+    </application>
+</manifest>
