@@ -25,7 +25,7 @@ class NovaKeyboardView(context: Context) : View(context) {
     private val en1=listOf("q","w","e","r","t","y","u","i","o","p")
     private val en2=listOf("a","s","d","f","g","h","j","k","l")
     private val en3=listOf("z","x","c","v","b","n","m")
-    private val sym1=listOf("@","#","\\$","%","&","-","+","(",")","/")
+    private val sym1=listOf("@","#","\$","%","&","-","+","(",")","/")
     private val sym2=listOf("=","*","\u0022","'",":",";","!","?","…","—")
     private val sym3=listOf("~","`","|","•","√","π","÷","×","§")
 
