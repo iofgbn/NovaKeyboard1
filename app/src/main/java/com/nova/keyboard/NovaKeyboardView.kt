@@ -25,7 +25,7 @@ class NovaKeyboardView(context:Context):View(context) {
     fun setSuggestions(value:List<String>){suggestions=value; invalidate()}
     fun setClipboardPreview(value:String){clipboard=value; invalidate()}
     private fun dp(v:Float)=v*resources.displayMetrics.density
-    override fun onMeasure(w:Int,h:Int) { val width=MeasureSpec.getSize(w); val desired=dp(if(panel=="keys") 286f else 286f).toInt(); val maxH=MeasureSpec.getSize(h); setMeasuredDimension(width,if(MeasureSpec.getMode(h)==MeasureSpec.EXACTLY) maxH else min(desired,maxH)) }
+    override fun onMeasure(w:Int,h:Int) { val width=MeasureSpec.getSize(w); val desired=dp(286f).toInt(); val mode=MeasureSpec.getMode(h); val maxH=MeasureSpec.getSize(h); val height=if(mode==MeasureSpec.UNSPECIFIED) desired else min(desired,maxH); setMeasuredDimension(width,height) }
     override fun onDraw(c:Canvas) {
         super.onDraw(c); val w=width.toFloat(); val h=height.toFloat()
         val grad=LinearGradient(0f,0f,w,h, intArrayOf(Color.rgb(10,9,29),Color.rgb(26,17,58),Color.rgb(13,13,39)),null,Shader.TileMode.CLAMP)
