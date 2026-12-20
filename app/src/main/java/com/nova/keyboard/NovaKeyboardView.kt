@@ -96,14 +96,14 @@ class NovaKeyboardView(context: Context) : View(context) {
         labels.forEachIndexed{i,s->val ww=available*weights[i]/total;val r=RectF(x,y,x+ww,y+h);letter(c,r,s);keys.add(Key(r,s,when(s){"SHIFT"->"SHIFT";"DELETE"->"DELETE";else->s}));x+=ww+gap}
     }
     private fun drawBottom(c:Canvas,w:Float,y:Float,h:Float,pad:Float,gap:Float){
-        val labels=listOf("?123",",","PORTAL","SPACE",".","VOICE","ENTER")
+        val labels=listOf(if(symbols)"ABC" else "?123",",","PORTAL","SPACE",".","VOICE","ENTER")
         val weights=labels.map{when(it){"SPACE"->3.65f;"?123","ENTER"->1.35f;"PORTAL","VOICE"->.92f;else->.72f}}
         val available=w-pad*2-gap*(labels.size-1);val total=weights.sum();var x=pad
         labels.forEachIndexed{i,s->val ww=available*weights[i]/total;val r=RectF(x,y,x+ww,y+h);glass(c,r,true)
             val shown=when(s){"PORTAL"->"◉";"VOICE"->"♩";"ENTER"->"↵";"SPACE"->"✦  "+(if(lang=="ru")"Русский" else "English")+"  ✦";else->s}
             tx.color=0xFFF1E8FF.toInt();tx.textSize=d(when(s){"SPACE"->12f;"?123"->13f;"ENTER","VOICE","PORTAL"->20f;else->18f})
             c.drawText(shown,r.centerX(),r.centerY()-(tx.ascent()+tx.descent())/2,tx)
-            keys.add(Key(r,s,when(s){"PORTAL"->"EMOJI";else->s}));x+=ww+gap}
+            keys.add(Key(r,s,when(s){"PORTAL"->"EMOJI";"ABC"->"ABC";else->s}));x+=ww+gap}
     }
     private fun letter(c:Canvas,r:RectF,s:String){
         glass(c,r,s=="SHIFT"||s=="DELETE")
