@@ -46,6 +46,7 @@ class NovaInputMethodService : InputMethodService() {
         panel = "keys"
         caps = shouldAutoCapitalize()
         keyboard?.setLanguage(language)
+        keyboard?.setSymbols(false)
         keyboard?.setCaps(caps)
         keyboard?.setPanel(panel)
         refreshSuggestions()
@@ -131,10 +132,10 @@ class NovaInputMethodService : InputMethodService() {
             }
             "HIDE" -> requestHideSelf(0)
             "BACK" -> { panel = "keys"; keyboard?.setPanel(panel); refreshSuggestions() }
-            "SYMBOLS" -> { symbols = true; keyboard?.setPanel("keys") }
-            "LETTERS" -> { symbols = false; keyboard?.setPanel("keys") }
-            "ABC" -> { symbols = false; keyboard?.setPanel("keys") }
-            "?123" -> { symbols = true; keyboard?.setPanel("keys") }
+            "SYMBOLS" -> { symbols = true; keyboard?.setSymbols(true); keyboard?.setPanel("keys") }
+            "LETTERS" -> { symbols = false; keyboard?.setSymbols(false); keyboard?.setPanel("keys") }
+            "ABC" -> { symbols = false; keyboard?.setSymbols(false); keyboard?.setPanel("keys") }
+            "?123" -> { symbols = true; keyboard?.setSymbols(true); keyboard?.setPanel("keys") }
             "CLIP0" -> {
                 val cm = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
                 val item = cm.primaryClip?.getItemAt(0)?.coerceToText(this)
