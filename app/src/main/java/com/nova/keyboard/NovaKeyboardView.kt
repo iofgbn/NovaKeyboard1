@@ -25,7 +25,7 @@ class NovaKeyboardView(context: Context) : View(context) {
     private val en1=listOf("q","w","e","r","t","y","u","i","o","p")
     private val en2=listOf("a","s","d","f","g","h","j","k","l")
     private val en3=listOf("z","x","c","v","b","n","m")
-    private val sym1=listOf("@","#","$","%","&","-","+","(",")","/")
+    private val sym1=listOf("@","#","\\$","%","&","-","+","(",")","/")
     private val sym2=listOf("=","*","\u0022","'",":",";","!","?","…","—")
     private val sym3=listOf("~","`","|","•","√","π","÷","×","§")
 
@@ -50,7 +50,7 @@ class NovaKeyboardView(context: Context) : View(context) {
         val th=if(compact)d(30f) else d(34f);val sh=if(compact)d(30f) else d(34f);val nh=if(compact)d(31f) else d(35f)
         val kh=if(compact)d(38f) else d(42f);val bh=if(compact)d(42f) else d(46f)
         var y=d(3f)
-        drawToolbar(c,w,y,th,pad,gap);y+=th+dp(2f)
+        drawToolbar(c,w,y,th,pad,gap);y+=th+d(2f)
         drawSuggestions(c,w,y,sh,pad);y+=sh+gap
         drawRow(c,w,y,nh,nums,pad,gap);y+=nh+gap
         val r1=if(symbols)sym1 else if(lang=="ru")ru1 else en1
