@@ -114,7 +114,7 @@ class NovaKeyboardView(context: Context) : View(context) {
     }
     private fun glass(c:Canvas,r:RectF,emphasis:Boolean){
         val glow=context.getSharedPreferences("nova",Context.MODE_PRIVATE).getBoolean("brightNeon",true)
-        p.setShadowLayer(d(if(glow)if(emphasis)7f else 4f else 1f),0f,d(1f),if(glow)0xBB6F48FF.toInt() else 0x556F48FF)
+        p.setShadowLayer(d(if(glow)if(emphasis)7f else 4f else 1f),0f,d(1f),if(glow)0xBB6F48FF.toInt() else 0x556F48FF.toInt())
         p.shader=LinearGradient(r.left,r.top,r.right,r.bottom,if(emphasis)intArrayOf(0xDD24165A.toInt(),0xE70D1748.toInt(),0xDD26145A.toInt()) else intArrayOf(0xCC111A4B.toInt(),0xD91B164D.toInt(),0xCC0C1C4B.toInt()),null,Shader.TileMode.CLAMP)
         c.drawRoundRect(r,d(10f),d(10f),p);p.clearShadowLayer();p.shader=null;p.style=Paint.Style.STROKE;p.strokeWidth=d(if(glow)1.3f else .7f)
         p.shader=LinearGradient(r.left,r.top,r.right,r.bottom,0xFF72D7FF.toInt(),0xFFB36BFF.toInt(),Shader.TileMode.CLAMP)
