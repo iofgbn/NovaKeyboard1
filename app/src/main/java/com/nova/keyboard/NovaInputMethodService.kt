@@ -24,6 +24,7 @@ class NovaInputMethodService : InputMethodService() {
     private var symbols = false
     private val composing = StringBuilder()
     private var lastSpaceTime = 0L
+    private var clipboardText = ""
 
     override fun onEvaluateFullscreenMode(): Boolean = false
 
