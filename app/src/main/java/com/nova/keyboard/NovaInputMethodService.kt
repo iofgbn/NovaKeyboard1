@@ -22,6 +22,8 @@ class NovaInputMethodService : InputMethodService() {
     private val composing = StringBuilder()
 
     override fun onCreateInputView(): View {
+        language = getSharedPreferences("nova", Context.MODE_PRIVATE).getString("language", currentLanguage) ?: currentLanguage
+        currentLanguage = language
         keyboard = NovaKeyboardView(this).also {
             it.listener = ::onKey
             it.setLanguage(language)
@@ -34,7 +36,8 @@ class NovaInputMethodService : InputMethodService() {
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         composing.clear()
-        language = currentLanguage
+        language = getSharedPreferences("nova", Context.MODE_PRIVATE).getString("language", currentLanguage) ?: currentLanguage
+        currentLanguage = language
         caps = false
         panel = "keys"
         keyboard?.setLanguage(language)
