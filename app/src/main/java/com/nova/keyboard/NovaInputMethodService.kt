@@ -31,6 +31,7 @@ class NovaInputMethodService : InputMethodService() {
             if(android.os.Build.VERSION.SDK_INT>=26) v.vibrate(VibrationEffect.createOneShot(18,45)) else @Suppress("DEPRECATION") v.vibrate(18)
         } catch (_:Exception) {}
         if(prefs.getBoolean("sound",false)) try { (getSystemService(AUDIO_SERVICE) as AudioManager).playSoundEffect(AudioManager.FX_KEYPRESS_STANDARD) } catch (_:Exception) {}
+        if (panel=="emoji" && key!="BACK") { ic.commitText(key,1); panel="keys"; keyboard?.setPanel(panel); return }
         when(key) {
             "SHIFT" -> { caps=!caps; keyboard?.setCaps(caps) }
             "LANG" -> { language=if(language=="ru") "en" else "ru"; currentLanguage=language; keyboard?.setLanguage(language); refreshSuggestions() }
@@ -48,11 +49,11 @@ class NovaInputMethodService : InputMethodService() {
             "CLIP" -> { panel=if(panel=="clip") "keys" else "clip"; keyboard?.setPanel(panel); if(panel=="clip") loadClipboard() }
             "EMOJI" -> { panel=if(panel=="emoji") "keys" else "emoji"; keyboard?.setPanel(panel) }
             "BACK" -> { panel="keys"; keyboard?.setPanel(panel) }
+            "REDRAW" -> { keyboard?.invalidate() }
             "ACCEPT" -> { if(composing.isNotEmpty()) { ic.commitText(composing.toString(),1); composing.clear() }; caps=false; keyboard?.setCaps(false); refreshSuggestions() }
             "SUG0","SUG1","SUG2" -> chooseSuggestion(key.last().digitToInt())
             "CLIP0","CLIP1","CLIP2" -> { val cm=getSystemService(CLIPBOARD_SERVICE) as ClipboardManager; val item=cm.primaryClip?.getItemAt(0)?.coerceToText(this); if(item!=null) ic.commitText(item,1); panel="keys"; keyboard?.setPanel(panel) }
             else -> {
-                if(panel=="emoji") { ic.commitText(key,1); panel="keys"; keyboard?.setPanel(panel); return }
                 if(key.length==1) {
                     val out=if(caps) key.uppercase() else key
                     composing.append(out); ic.setComposingText(composing,1)
