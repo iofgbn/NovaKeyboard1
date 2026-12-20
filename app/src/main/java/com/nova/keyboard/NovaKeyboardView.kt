@@ -32,6 +32,7 @@ class NovaKeyboardView(context: Context) : View(context) {
     init { isFocusable=true; isClickable=true; setLayerType(View.LAYER_TYPE_SOFTWARE,null); try { wallpaper=BitmapFactory.decodeResource(resources,R.drawable.interworlder_wallpaper) } catch (_:Exception) {} }
     private fun d(v:Float)=v*resources.displayMetrics.density
     fun setLanguage(v:String){lang=v;invalidate()}
+    fun setSymbols(v:Boolean){symbols=v;invalidate()}
     fun setCaps(v:Boolean,locked:Boolean=false){caps=v;capsLock=locked;invalidate()}
     fun setPanel(v:String){panel=v;invalidate()}
     fun setSuggestions(v:List<String>){suggestions=v.take(3);invalidate()}
