@@ -42,10 +42,10 @@ class NovaInputMethodService : InputMethodService() {
                 refreshSuggestions()
             }
             "ENTER" -> { finishComposing(ic); val action=currentInputEditorInfo?.imeOptions?.and(android.view.inputmethod.EditorInfo.IME_MASK_ACTION) ?: 0
-                if(action!=0 && action!=android.view.inputmethod.EditorInfo.IME_ACTION_NONE && action!=android.view.inputmethod.EditorInfo.IME_ACTION_UNSPECIFIED) ic.performEditorAction(action) else ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_ENTER))
+                if(action!=0 && action!=android.view.inputmethod.EditorInfo.IME_ACTION_NONE && action!=android.view.inputmethod.EditorInfo.IME_ACTION_UNSPECIFIED) ic.performEditorAction(action) else { ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_ENTER)); ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP,KeyEvent.KEYCODE_ENTER)) }
             }
             "SETTINGS" -> { finishComposing(ic); val i=Intent(this,SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i) }
-            "VOICE" -> { finishComposing(ic); startActivity(Intent(this,VoiceInputActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            "VOICE" -> { finishComposing(ic); pendingVoiceConnection=ic; startActivity(Intent(this,VoiceInputActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             "CLIP" -> { panel=if(panel=="clip") "keys" else "clip"; keyboard?.setPanel(panel); if(panel=="clip") loadClipboard() }
             "EMOJI" -> { panel=if(panel=="emoji") "keys" else "emoji"; keyboard?.setPanel(panel) }
             "BACK" -> { panel="keys"; keyboard?.setPanel(panel) }
@@ -72,6 +72,7 @@ class NovaInputMethodService : InputMethodService() {
         refreshSuggestions()
     }
     private fun suggestions():List<String> {
+        if (!getSharedPreferences("nova",Context.MODE_PRIVATE).getBoolean("suggestions",true)) return emptyList()
         val q=composing.toString().lowercase()
         if(q.isBlank()) return emptyList()
         val words=if(language=="ru") RU else EN
@@ -89,7 +90,8 @@ class NovaInputMethodService : InputMethodService() {
         private var language="ru"
         private val RU=listOf("привет","приветик","приветствую","пока","пожалуйста","спасибо","сегодня","завтра","сейчас","хорошо","хочу","можно","будет","меня","тебя","только","почему","потому","клавиатура","работает","магия","междумирец","лололошка","давай","делать","готово")
         private val EN=listOf("hello","help","have","how","here","there","thanks","please","good","great","keyboard","world","would","what","when","where","work","working","wonderful","welcome")
-        fun insertVoiceText(text:String) { /* Voice activity sends result through active IME instance below */ active?.currentInputConnection?.commitText(text,1) }
+        @Volatile private var pendingVoiceConnection:InputConnection?=null
+        fun insertVoiceText(text:String) { pendingVoiceConnection?.commitText(text,1); pendingVoiceConnection=null }
         @Volatile private var active:NovaInputMethodService?=null
     }
     override fun onCreate() { super.onCreate(); active=this }
