@@ -126,7 +126,7 @@ class NovaKeyboardView(context: Context) : View(context) {
         tx.color=0xFFF0E4FF.toInt();tx.textSize=d(16f);c.drawText(title,w/2,d(26f),tx)
         val back=RectF(w-d(48f),d(2f),w-d(4f),d(39f));glass(c,back,true);tx.textSize=d(24f);c.drawText("‹",back.centerX(),back.centerY()-(tx.ascent()+tx.descent())/2,tx);keys.add(Key(back,"‹","BACK"))
         if(panel=="emoji"||panel=="stickers"){
-            val data=if(panel=="emoji")emoji else stickers;val cols=8;val top=d(48f);val cw=w/cols;val ch=(h-top-d(8f))/4f
+            val data=if(panel=="emoji")emoji else stickers;val cols=8;val top=d(48f);val cw=w/cols;val rows=(data.size+cols-1)/cols;val ch=(h-top-d(8f))/rows
             data.forEachIndexed{i,s->val r=RectF(i%cols*cw+d(2f),top+(i/cols)*ch+d(2f),(i%cols+1)*cw-d(2f),top+(i/cols+1)*ch-d(2f));glass(c,r,false);tx.textSize=d(22f);c.drawText(s,r.centerX(),r.centerY()-(tx.ascent()+tx.descent())/2,tx);keys.add(Key(r,s,if(panel=="emoji")"EMOJI:$s" else "STICKER:$s"))}
         }else if(panel=="clip"){
             tx.textSize=d(14f);val value=if(clipboardText.isBlank())"Буфер обмена пуст" else clipboardText.take(180)
@@ -137,7 +137,7 @@ class NovaKeyboardView(context: Context) : View(context) {
             val r=RectF(d(18f),d(140f),w-d(18f),d(194f));glass(c,r,true);tx.textSize=d(15f);c.drawText("ОТКРЫТЬ ПОИСК GIF",r.centerX(),r.centerY()-(tx.ascent()+tx.descent())/2,tx);keys.add(Key(r,"GIF","OPEN_GIF"))
         }else{
             val items=listOf("Голосовой ввод" to "VOICE","Буфер обмена" to "CLIP","Эмодзи" to "EMOJI","Символы" to "SYMBOLS","Настройки" to "SETTINGS","Сменить язык" to "LANG")
-            val top=d(52f);val ch=d(42f);items.forEachIndexed{i,it->val r=RectF(d(10f),top+i*(ch+d(5f)),w-d(10f),top+i*(ch+d(5f))+ch);glass(c,r,false);tx.textSize=d(15f);c.drawText(it.first,r.centerX(),r.centerY()-(tx.ascent()+tx.descent())/2,tx);keys.add(Key(r,it.first,it.second))}
+            val top=d(48f);val ch=min(d(38f),(h-top-d(8f)-d(5f)*5)/6f);items.forEachIndexed{i,it->val r=RectF(d(10f),top+i*(ch+d(5f)),w-d(10f),top+i*(ch+d(5f))+ch);glass(c,r,false);tx.textSize=d(15f);c.drawText(it.first,r.centerX(),r.centerY()-(tx.ascent()+tx.descent())/2,tx);keys.add(Key(r,it.first,it.second))}
         }
     }
     override fun onTouchEvent(e:MotionEvent):Boolean{
