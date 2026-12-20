@@ -48,8 +48,8 @@ class NovaKeyboardView(context: Context) : View(context) {
         drawBackground(c,w,h);keys.clear()
         if(panel!="keys"){drawPanel(c,w,h);return}
         val compact=h<d(300f);val pad=d(5f);val gap=d(4f)
-        val th=if(compact)d(30f) else d(34f);val sh=if(compact)d(30f) else d(34f);val nh=if(compact)d(31f) else d(35f)
-        val kh=if(compact)d(38f) else d(42f);val bh=if(compact)d(42f) else d(46f)
+        val th=if(compact)d(32f) else d(38f);val sh=if(compact)d(32f) else d(39f);val nh=if(compact)d(34f) else d(37f)
+        val kh=if(compact)d(40f) else d(47f);val bh=if(compact)d(44f) else d(48f)
         var y=d(3f)
         drawToolbar(c,w,y,th,pad,gap);y+=th+d(2f)
         drawSuggestions(c,w,y,sh,pad);y+=sh+gap
