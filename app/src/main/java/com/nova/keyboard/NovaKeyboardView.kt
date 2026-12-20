@@ -60,7 +60,7 @@ class NovaKeyboardView(context: Context) : View(context) {
         drawRow(c,w,y,kh,r1,pad,gap);y+=kh+gap
         drawRow(c,w,y,kh,r2,pad,gap);y+=kh+gap
         drawWeighted(c,w,y,kh,listOf("SHIFT")+r3+listOf("DELETE"),pad,gap);y+=kh+gap
-        drawBottom(c,w,y,max(bh,h-y-d(3f)),pad,gap)
+        drawBottom(c,w,y,max(d(36f),min(bh,h-y-d(3f))),pad,gap)
     }
     private fun drawBackground(c:Canvas,w:Float,h:Float){
         p.shader=LinearGradient(0f,0f,w,h,intArrayOf(0xFF08091E.toInt(),0xFF17103B.toInt(),0xFF07091C.toInt()),null,Shader.TileMode.CLAMP);c.drawRect(0f,0f,w,h,p);p.shader=null
