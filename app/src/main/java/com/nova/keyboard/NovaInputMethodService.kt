@@ -1,0 +1,96 @@
+package com.nova.keyboard
+
+import android.inputmethodservice.InputMethodService
+import android.view.View
+import android.view.inputmethod.InputConnection
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.media.AudioManager
+import android.content.Intent
+import android.view.KeyEvent
+
+class NovaInputMethodService : InputMethodService() {
+    private var keyboard: NovaKeyboardView? = null
+    private var caps=false
+    private var symbols=false
+    private var panel="keys"
+    private val composing=StringBuilder()
+    private var lastClipboard=""
+    override fun onCreateInputView(): View {
+        keyboard=NovaKeyboardView(this).also { it.listener=::onKey; it.setLanguage(language); it.setPanel(panel) }
+        return keyboard!!
+    }
+    private fun onKey(key:String) {
+        val ic=currentInputConnection ?: return
+        val prefs=getSharedPreferences("nova",Context.MODE_PRIVATE)
+        if(prefs.getBoolean("vibration",true)) try {
+            val v=getSystemService(VIBRATOR_SERVICE) as Vibrator
+            if(android.os.Build.VERSION.SDK_INT>=26) v.vibrate(VibrationEffect.createOneShot(18,45)) else @Suppress("DEPRECATION") v.vibrate(18)
+        } catch (_:Exception) {}
+        if(prefs.getBoolean("sound",false)) try { (getSystemService(AUDIO_SERVICE) as AudioManager).playSoundEffect(AudioManager.FX_KEYPRESS_STANDARD) } catch (_:Exception) {}
+        when(key) {
+            "SHIFT" -> { caps=!caps; keyboard?.setCaps(caps) }
+            "LANG" -> { language=if(language=="ru") "en" else "ru"; currentLanguage=language; keyboard?.setLanguage(language); refreshSuggestions() }
+            "SPACE" -> { finishComposing(ic); ic.commitText(" ",1); caps=false; keyboard?.setCaps(false); refreshSuggestions() }
+            "DELETE" -> {
+                if(composing.isNotEmpty()) { composing.deleteAt(composing.length-1); ic.setComposingText(composing,1) }
+                else ic.deleteSurroundingText(1,0)
+                refreshSuggestions()
+            }
+            "ENTER" -> { finishComposing(ic); val action=currentInputEditorInfo?.imeOptions?.and(android.view.inputmethod.EditorInfo.IME_MASK_ACTION) ?: 0
+                if(action!=0 && action!=android.view.inputmethod.EditorInfo.IME_ACTION_NONE && action!=android.view.inputmethod.EditorInfo.IME_ACTION_UNSPECIFIED) ic.performEditorAction(action) else ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_ENTER))
+            }
+            "SETTINGS" -> { finishComposing(ic); val i=Intent(this,SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i) }
+            "VOICE" -> { finishComposing(ic); startActivity(Intent(this,VoiceInputActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            "CLIP" -> { panel=if(panel=="clip") "keys" else "clip"; keyboard?.setPanel(panel); if(panel=="clip") loadClipboard() }
+            "EMOJI" -> { panel=if(panel=="emoji") "keys" else "emoji"; keyboard?.setPanel(panel) }
+            "BACK" -> { panel="keys"; keyboard?.setPanel(panel) }
+            "ACCEPT" -> { if(composing.isNotEmpty()) { ic.commitText(composing.toString(),1); composing.clear() }; caps=false; keyboard?.setCaps(false); refreshSuggestions() }
+            "SUG0","SUG1","SUG2" -> chooseSuggestion(key.last().digitToInt())
+            "CLIP0","CLIP1","CLIP2" -> { val cm=getSystemService(CLIPBOARD_SERVICE) as ClipboardManager; val item=cm.primaryClip?.getItemAt(0)?.coerceToText(this); if(item!=null) ic.commitText(item,1); panel="keys"; keyboard?.setPanel(panel) }
+            else -> {
+                if(panel=="emoji") { ic.commitText(key,1); panel="keys"; keyboard?.setPanel(panel); return }
+                if(key.length==1) {
+                    val out=if(caps) key.uppercase() else key
+                    composing.append(out); ic.setComposingText(composing,1)
+                    if(caps) { caps=false; keyboard?.setCaps(false) }
+                    refreshSuggestions()
+                }
+            }
+        }
+    }
+    private fun finishComposing(ic:InputConnection) { if(composing.isNotEmpty()) { ic.commitText(composing.toString(),1); composing.clear() } }
+    private fun chooseSuggestion(index:Int) {
+        val ic=currentInputConnection ?: return
+        val options=suggestions()
+        val chosen=options.getOrNull(index) ?: return
+        if(composing.isNotEmpty()) { ic.commitText(chosen,1); composing.clear() } else ic.commitText(chosen,1)
+        refreshSuggestions()
+    }
+    private fun suggestions():List<String> {
+        val q=composing.toString().lowercase()
+        if(q.isBlank()) return emptyList()
+        val words=if(language=="ru") RU else EN
+        return words.filter { it.startsWith(q) && it!=q }.sortedBy { it.length }.take(3)
+    }
+    private fun refreshSuggestions() { keyboard?.setSuggestions(suggestions()) }
+    private fun loadClipboard() {
+        val cm=getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+        lastClipboard=cm.primaryClip?.getItemAt(0)?.coerceToText(this)?.toString()?.take(1000).orEmpty()
+        keyboard?.setClipboardPreview(lastClipboard)
+    }
+    override fun onStartInputView(info:android.view.inputmethod.EditorInfo?,restarting:Boolean) { super.onStartInputView(info,restarting); composing.clear(); panel="keys"; keyboard?.setPanel(panel); refreshSuggestions() }
+    companion object {
+        @Volatile var currentLanguage="ru"
+        private var language="ru"
+        private val RU=listOf("привет","приветик","приветствую","пока","пожалуйста","спасибо","сегодня","завтра","сейчас","хорошо","хочу","можно","будет","меня","тебя","только","почему","потому","клавиатура","работает","магия","междумирец","лололошка","давай","делать","готово")
+        private val EN=listOf("hello","help","have","how","here","there","thanks","please","good","great","keyboard","world","would","what","when","where","work","working","wonderful","welcome")
+        fun insertVoiceText(text:String) { /* Voice activity sends result through active IME instance below */ active?.currentInputConnection?.commitText(text,1) }
+        @Volatile private var active:NovaInputMethodService?=null
+    }
+    override fun onCreate() { super.onCreate(); active=this }
+    override fun onDestroy() { if(active===this) active=null; super.onDestroy() }
+}
