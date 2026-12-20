@@ -110,10 +110,12 @@ class NovaInputMethodService : InputMethodService() {
                 }
             }
             "SETTINGS" -> {
+                panel = "keys"; keyboard?.setPanel(panel)
                 finishComposing(ic)
                 startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
             "VOICE" -> {
+                panel = "keys"; keyboard?.setPanel(panel)
                 finishComposing(ic)
                 pendingVoiceConnection = ic
                 startActivity(Intent(this, VoiceInputActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -128,6 +130,7 @@ class NovaInputMethodService : InputMethodService() {
             "GIF" -> openPanel("gif")
             "MENU" -> openPanel("menu")
             "THEME" -> {
+                panel = "keys"; keyboard?.setPanel(panel)
                 val current = prefs.getBoolean("brightNeon", false)
                 prefs.edit().putBoolean("brightNeon", !current).apply()
                 keyboard?.invalidate()
@@ -176,6 +179,7 @@ class NovaInputMethodService : InputMethodService() {
     }
 
     private fun switchLanguage() {
+        panel = "keys"; keyboard?.setPanel(panel)
         language = if (language == "ru") "en" else "ru"
         currentLanguage = language
         getSharedPreferences("nova", Context.MODE_PRIVATE).edit().putString("language", language).apply()
