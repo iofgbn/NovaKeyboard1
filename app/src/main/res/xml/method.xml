@@ -1,4 +1,4 @@
-<input-method xmlns:android="http://schemas.android.com/apk/res/android">
+<input-method xmlns:android="http://schemas.android.com/apk/res/android" android:settingsActivity="com.nova.keyboard.SettingsActivity">
     <subtype android:label="Русский" android:imeSubtypeLocale="ru_RU" android:imeSubtypeMode="keyboard"/>
     <subtype android:label="English" android:imeSubtypeLocale="en_US" android:imeSubtypeMode="keyboard"/>
 </input-method>
