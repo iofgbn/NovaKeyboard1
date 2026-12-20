@@ -28,7 +28,8 @@ class NovaKeyboardView(context:Context):View(context) {
     override fun onMeasure(w:Int,h:Int) { val width=MeasureSpec.getSize(w); val desired=dp(286f).toInt(); val mode=MeasureSpec.getMode(h); val maxH=MeasureSpec.getSize(h); val height=if(mode==MeasureSpec.UNSPECIFIED) desired else min(desired,maxH); setMeasuredDimension(width,height) }
     override fun onDraw(c:Canvas) {
         super.onDraw(c); val w=width.toFloat(); val h=height.toFloat()
-        val grad=LinearGradient(0f,0f,w,h, intArrayOf(Color.rgb(10,9,29),Color.rgb(26,17,58),Color.rgb(13,13,39)),null,Shader.TileMode.CLAMP)
+        val dark=context.getSharedPreferences("nova",Context.MODE_PRIVATE).getBoolean("dark",true)
+        val grad=LinearGradient(0f,0f,w,h, if(dark) intArrayOf(Color.rgb(10,9,29),Color.rgb(26,17,58),Color.rgb(13,13,39)) else intArrayOf(Color.rgb(220,215,244),Color.rgb(195,184,230),Color.rgb(230,225,247)),null,Shader.TileMode.CLAMP)
         bg.shader=grad; c.drawRect(0f,0f,w,h,bg); bg.shader=null
         rune.textSize=dp(24f); for(i in 0..7) { c.drawText(listOf("✧","ᚱ","◇","ᛟ","✦","ᚷ","⌘","☽")[i],w*(i+0.5f)/8f,dp(22f),rune) }
         keyRects.clear()
@@ -53,12 +54,12 @@ class NovaKeyboardView(context:Context):View(context) {
                 val ww=avail*weight(raw)/totalWeight
                 val rect=RectF(x,areaTop+ri*(rowH+rowGap),x+ww,areaTop+ri*(rowH+rowGap)+rowH)
                 val special=raw in listOf("SHIFT","DELETE","SPACE","ENTER","LANG","CLIP","VOICE","EMOJI","123","ABC")
-                bg.color=when(raw) { "SPACE"->Color.rgb(68,51,111); "ENTER"->Color.rgb(108,75,180); "SHIFT","DELETE","LANG","CLIP","VOICE","EMOJI","123","ABC"->Color.rgb(48,39,79); else->Color.rgb(39,34,65) }
+                bg.color=if(dark) when(raw) { "SPACE"->Color.rgb(68,51,111); "ENTER"->Color.rgb(108,75,180); "SHIFT","DELETE","LANG","CLIP","VOICE","EMOJI","123","ABC"->Color.rgb(48,39,79); else->Color.rgb(39,34,65) } else when(raw) { "SPACE"->Color.rgb(143,117,190); "ENTER"->Color.rgb(116,84,171); "SHIFT","DELETE","LANG","CLIP","VOICE","EMOJI","123","ABC"->Color.rgb(160,148,193); else->Color.rgb(245,242,252) }
                 c.drawRoundRect(rect, radius,radius,bg)
                 bg.color=Color.argb(75,205,177,255); bg.style=Paint.Style.STROKE; bg.strokeWidth=dp(0.7f); c.drawRoundRect(rect,radius,radius,bg); bg.style=Paint.Style.FILL
                 val label=when(raw) { "SHIFT"->"⇧"; "DELETE"->"⌫"; "SPACE"->"Русский · English".let { if(lang=="ru") "Пробел" else "Space" }; "ENTER"->"↵"; "LANG"->"🌐"; "CLIP"->"▤"; "VOICE"->"🎙"; "EMOJI"->"☻"; "123"->"?123"; "ABC"->"ABC"; else->key }
                 text.textSize=when(raw) { "SPACE"->dp(11f); "ENTER","SHIFT","DELETE"->dp(19f); else->dp(if(raw.length>1) 12f else 19f) }
-                text.color=if(special) Color.rgb(224,211,255) else Color.WHITE
+                text.color=if(dark) { if(special) Color.rgb(224,211,255) else Color.WHITE } else Color.rgb(38,28,63)
                 val cy=rect.centerY()-(text.ascent()+text.descent())/2
                 c.drawText(label,rect.centerX(),cy,text)
                 keyRects.add(rect to when(raw) { "123"->"SYMBOLS"; "ABC"->"LETTERS"; else->raw })
