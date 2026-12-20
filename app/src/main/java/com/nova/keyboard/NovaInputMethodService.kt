@@ -11,6 +11,7 @@ import android.os.Vibrator
 import android.media.AudioManager
 import android.content.Intent
 import android.view.KeyEvent
+import android.text.InputType
 
 class NovaInputMethodService : InputMethodService() {
     private var keyboard: NovaKeyboardView? = null
@@ -54,11 +55,20 @@ class NovaInputMethodService : InputMethodService() {
             else -> {
                 if(key.length==1) {
                     val out=if(caps) key.uppercase() else key
-                    composing.append(out); ic.setComposingText(composing,1)
+                    if(isPasswordField()) ic.commitText(out,1) else { composing.append(out); ic.setComposingText(composing,1) }
                     if(caps) { caps=false; keyboard?.setCaps(false) }
                     refreshSuggestions()
                 }
             }
+        }
+    }
+    private fun isPasswordField():Boolean {
+        val type=currentInputEditorInfo?.inputType ?: return false
+        val variation=type and InputType.TYPE_MASK_VARIATION
+        return when(type and InputType.TYPE_MASK_CLASS) {
+            InputType.TYPE_CLASS_TEXT -> variation==InputType.TYPE_TEXT_VARIATION_PASSWORD || variation==InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD || variation==InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
+            InputType.TYPE_CLASS_NUMBER -> variation==InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            else -> false
         }
     }
     private fun autocorrect(word:String):String {
@@ -74,7 +84,7 @@ class NovaInputMethodService : InputMethodService() {
         refreshSuggestions()
     }
     private fun suggestions():List<String> {
-        if (!getSharedPreferences("nova",Context.MODE_PRIVATE).getBoolean("suggestions",true)) return emptyList()
+        if (isPasswordField() || !getSharedPreferences("nova",Context.MODE_PRIVATE).getBoolean("suggestions",true)) return emptyList()
         val q=composing.toString().lowercase()
         if(q.isBlank()) return emptyList()
         val words=if(language=="ru") RU else EN
